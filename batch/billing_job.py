@@ -4,13 +4,15 @@ import os
 import random
 import time
 
-from prometheus_client import CollectorRegistry, Gauge, push_to_gateway
+from prometheus_client import CollectorRegistry, Gauge, pushadd_to_gateway
 
 PUSHGATEWAY_URL = os.environ.get("PUSHGATEWAY_URL", "localhost:9091")
 INTERVAL_SECONDS = int(os.environ.get("RUN_INTERVAL_SECONDS", "60"))
 FAILURE_RATE = float(os.environ.get("FAILURE_RATE", "0"))
 JOB_NAME = "billing_nightly"
 
+
+# Metrics of a successful run
 registry = CollectorRegistry()
 
 last_run_invoices = Gauge(
@@ -35,6 +37,15 @@ last_success = Gauge(
 )
 
 
+# Metrics of a failed run to avoid overwriting the successful run reg
+failure_registry = CollectorRegistry()
+last_failure = Gauge(
+    "billing_last_failure_timestamp_seconds",
+    "Unix time of the last failed billing run.",
+    registry=failure_registry,
+)
+
+
 def run_billing():
     """Simulate one billing run and return (invoices, errors)."""
     customers = random.randint(800, 1200)
@@ -45,10 +56,12 @@ def run_billing():
     return customers - errors, errors
 
 
-def push_metrics():
-    """Push the registry; a monitoring problem must never stop the billing"""
+def push_metrics(registry_to_push):
+    """Push the registry; a monitoring problem must never stop the billing.
+    pushadd (HTTP POST) only replaces the metrics we send and keeps the others.
+    """
     try:
-        push_to_gateway(PUSHGATEWAY_URL, job=JOB_NAME, registry=registry)
+        pushadd_to_gateway(PUSHGATEWAY_URL, job=JOB_NAME, registry=registry_to_push)
     except OSError as exc:
         print(f"Push failed: {exc}", flush=True)
 
@@ -59,9 +72,9 @@ def main():
         try:
             invoices, errors = run_billing()
         except RuntimeError as exc:
-            # Failed run: record its duration and push, but NOT a new success time.
-            last_run_duration.set(time.monotonic() - start)
-            push_metrics()
+            # Failed run: only record the failure time.
+            last_failure.set_to_current_time()
+            push_metrics(failure_registry)
             print(f"Run failed: {exc}", flush=True)
             time.sleep(INTERVAL_SECONDS)
             continue
@@ -72,7 +85,7 @@ def main():
         last_run_duration.set(duration)
         last_success.set_to_current_time()
 
-        push_metrics()
+        push_metrics(registry)
 
         print(
             f"Run done: {invoices} invoices, {errors} errors, {duration:.1f}s",
