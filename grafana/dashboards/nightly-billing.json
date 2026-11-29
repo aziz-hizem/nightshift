@@ -385,7 +385,7 @@
   "refresh": "30s",
   "schemaVersion": 42,
   "time": {
-    "from": "now-30min",
+    "from": "now-30m",
     "to": "now"
   },
   "timepicker": {
