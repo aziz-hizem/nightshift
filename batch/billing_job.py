@@ -23,7 +23,9 @@ last_run_errors = Gauge(
     registry=registry,
 )
 last_run_duration = Gauge(
-    "billing_last_run_duration_seconds", "Duration of the last billing run in seconds."
+    "billing_last_run_duration_seconds", 
+    "Duration of the last billing run in seconds.",
+    registry=registry,
 )
 last_success = Gauge(
     "billing_last_success_timestamp_seconds",
