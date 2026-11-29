@@ -29,6 +29,7 @@ services:
   billing-job:
     build: ./batch  #build image from Dockerfile
     container_name: billing-job
+    init: true
     environment:
       PUSHGATEWAY_URL: "pushgateway:9091"
       RUN_INTERVAL_SECONDS: "60"
