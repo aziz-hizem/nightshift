@@ -9,7 +9,7 @@ invoices = Gauge (
     registry=registry,
 )
 
-invoices.set(999)   #1043 Factures
+invoices.set(999)   
 
 push_to_gateway("localhost:9091", job="billing_nightly", registry=registry)
 print("Pushed")
