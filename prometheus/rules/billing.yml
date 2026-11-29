@@ -7,5 +7,5 @@ groups:
         labels:
           severity: critical
         annotations:
-          summary: "Aucun run de facturation réussi depuids plus de 3 minutes"
+          summary: "Aucun run de facturation réussi depuis plus de 3 minutes"
           description: "Dernier run réussi il y a {{ $value | humanizeDuration }}. Vérifier le conteneur billing-job (état et logs)."
