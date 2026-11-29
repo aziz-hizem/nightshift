@@ -49,7 +49,7 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 8,
+        "w": 12,
         "x": 0,
         "y": 0
       },
@@ -150,8 +150,8 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 8,
-        "x": 8,
+        "w": 12,
+        "x": 12,
         "y": 0
       },
       "id": 2,
@@ -177,7 +177,7 @@
           },
           "editorMode": "code",
           "expr": "billing_last_run_invoices",
-          "legendFormat": "{{factures}}",
+          "legendFormat": "factures",
           "range": true,
           "refId": "A"
         }
@@ -247,9 +247,9 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 8,
-        "x": 16,
-        "y": 0
+        "w": 12,
+        "x": 0,
+        "y": 9
       },
       "id": 3,
       "options": {
@@ -274,7 +274,7 @@
           },
           "editorMode": "code",
           "expr": "billing_last_run_errors",
-          "legendFormat": "{{erreurs}}",
+          "legendFormat": "erreurs",
           "range": true,
           "refId": "A"
         }
@@ -345,8 +345,8 @@
       },
       "gridPos": {
         "h": 9,
-        "w": 8,
-        "x": 0,
+        "w": 12,
+        "x": 12,
         "y": 9
       },
       "id": 4,
@@ -372,7 +372,7 @@
           },
           "editorMode": "code",
           "expr": "billing_last_run_duration_seconds",
-          "legendFormat": "{{durée}}",
+          "legendFormat": "durée",
           "range": true,
           "refId": "A"
         }
@@ -382,10 +382,10 @@
     }
   ],
   "preload": false,
-  "refresh": "",
+  "refresh": "30s",
   "schemaVersion": 42,
   "time": {
-    "from": "now-6h",
+    "from": "now-30min",
     "to": "now"
   },
   "timepicker": {
@@ -406,5 +406,5 @@
   "title": "Facturation de nuit",
   "version": 15,
   "uid": "adk6nqq",
-  "id": 1365696376954880
+  "id": null
 }
