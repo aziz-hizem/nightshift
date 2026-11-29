@@ -1,0 +1,39 @@
+- name: Deploy and check the nightshift monitoring stack
+  hosts: all
+  vars:
+    project_dir: "{{ playbook_dir | dirname }}"
+
+  tasks:
+    - name: Check that Docker Compose is available
+      ansible.builtin.command: docker compose version
+      changed_when: false
+
+    - name: Make sure the stack is up as described in compose.yaml
+      community.docker.docker_compose_v2:
+        project_src: "{{ project_dir }}"
+        project_name: nightshift
+        state: present
+
+    - name: Wait until Prometheus is ready
+      ansible.builtin.uri:
+        url: http://localhost:9090/-/ready
+      register: prometheus_ready
+      until: prometheus_ready.status == 200
+      retries: 20
+      delay: 3
+
+    - name: Wait until Pushgateway is ready
+      ansible.builtin.uri:
+        url: http://localhost:9091/-/ready
+      register: pushgateway_ready
+      until: pushgateway_ready.status == 200
+      retries: 20
+      delay: 3
+
+    - name: Wait until Grafana is healthy
+      ansible.builtin.uri:
+        url: http://localhost:3000/api/health
+      register: grafana_health
+      until: grafana_health.status == 200
+      retries: 20
+      delay: 3

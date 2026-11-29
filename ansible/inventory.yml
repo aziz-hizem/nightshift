@@ -1,0 +1,7 @@
+all:
+  hosts:
+    localhost:
+      ansible_connection: local # Would be SSH with IP adress for a real machine
+      ansible_python_interpreter: "{{ ansible_playbook_python }}"
+
+# In our case, one machine, this one, locally.
