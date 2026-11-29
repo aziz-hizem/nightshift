@@ -63,7 +63,7 @@ def main():
             f"Run done: {invoices} invoices, {errors} errors, {duration:.1f}s",
             flush=True,
         )
-        time.sleep(INTERVAL_SECONDS)
+        time.sleep(INTERVAL_SECONDS) # Sleeps between every run
 
 
 if __name__ == "__main__":
