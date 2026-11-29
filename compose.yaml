@@ -21,7 +21,9 @@ services:
       - "127.0.0.1:3000:3000"
     volumes:
       - grafana-data:/var/lib/grafana
-    
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro #read only
+
+
   billing-job:
     build: ./batch  #build image from Dockerfile
     container_name: billing-job
@@ -35,4 +37,3 @@ services:
 volumes:
   prometheus-data:
   grafana-data:
-  
