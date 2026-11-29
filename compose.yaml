@@ -7,6 +7,7 @@ services:
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus-data:/prometheus
+      - ./prometheus/rules:/etc/prometheus/rules:ro
 
   pushgateway:
     image: prom/pushgateway:v1.11.4

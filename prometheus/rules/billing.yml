@@ -1,0 +1,11 @@
+groups:
+  - name: billing
+    rules:
+      - alert: BillingRunStale #alert name id
+        expr: time() - billing_last_success_timestamp_seconds > 180
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Aucun run de facturation réussi depuids plus de 3 minutes"
+          description: "Dernier run réussi il y a {{ $value | humanizeDuration }}. Vérifier le conteneur billing-job (état et logs)."
