@@ -32,6 +32,7 @@ services:
     environment:
       PUSHGATEWAY_URL: "pushgateway:9091"
       RUN_INTERVAL_SECONDS: "60"
+      FAILURE_RATE: "0"
     depends_on:
       - pushgateway
 
