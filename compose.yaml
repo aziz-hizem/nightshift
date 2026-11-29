@@ -22,6 +22,16 @@ services:
     volumes:
       - grafana-data:/var/lib/grafana
     
+  billing-job:
+    build: ./batch  #build image from Dockerfile
+    container_name: billing-job
+    environment:
+      PUSHGATEWAY_URL: "pushgateway:9091"
+      RUN_INTERVAL_SECONDS: "60"
+    depends_on:
+      - pushgateway
+
+
 volumes:
   prometheus-data:
   grafana-data:
