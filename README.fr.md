@@ -1,5 +1,7 @@
 # nightshift
 
+[English](README.md) · **Français**
+
 **Surveiller un traitement de facturation de nuit, et prévenir l'équipe s'il n'a pas tourné.**
 
 Chaque nuit, un traitement produit les factures des clients. S'il plante ou ne se termine pas, les factures ne sortent pas : les clients sont facturés en retard et l'argent arrive en retard. L'équipe d'exploitation doit le savoir **avant** que le métier ne s'en rende compte. Ce projet construit cette surveillance : un tableau de bord, et une alerte qui se déclenche quand aucun run n'a réussi récemment.
@@ -14,7 +16,7 @@ Chaque nuit, un traitement produit les factures des clients. S'il plante ou ne s
 
 1. Le **job de facturation** simule un run (nombre de clients, factures, rejets, durée), puis dépose ses chiffres au **Pushgateway**. En démonstration, la « nuit » dure une minute.
 2. **Prometheus** relève le Pushgateway toutes les 15 secondes, garde l'historique et évalue la règle d'alerte.
-3. **Grafana** affiche le tableau de bord « Facturation de nuit » à partir de Prometheus.
+3. **Grafana** affiche le tableau de bord « Nightly billing » à partir de Prometheus.
 4. **Ansible** démarre toute la pile et vérifie que chaque service répond.
 
 ### Les métriques envoyées par le job
