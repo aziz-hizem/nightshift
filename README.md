@@ -1,54 +1,56 @@
 # nightshift
 
-**Surveiller un traitement de facturation de nuit, et prévenir l'équipe s'il n'a pas tourné.**
+**English** · [Français](README.fr.md)
 
-Chaque nuit, un traitement produit les factures des clients. S'il plante ou ne se termine pas, les factures ne sortent pas : les clients sont facturés en retard et l'argent arrive en retard. L'équipe d'exploitation doit le savoir **avant** que le métier ne s'en rende compte. Ce projet construit cette surveillance : un tableau de bord, et une alerte qui se déclenche quand aucun run n'a réussi récemment.
+**Monitor a nightly billing job, and warn the team when it hasn't run.**
 
-> Projet d'apprentissage personnel. **Le traitement de facturation et toutes ses données sont simulés** : aucun lien avec un système réel. L'intérêt du projet est la façon dont le traitement est observé.
+Every night, a job produces the customers' invoices. If it crashes or never finishes, the invoices don't go out: customers are billed late and the money comes in late. The operations team has to know **before** the business notices. This project builds that monitoring: a dashboard, and an alert that fires when no run has succeeded recently.
 
-![Tableau de bord en fonctionnement normal](docs/dashboard-ok.png)
+> Personal learning project. **The billing job and all its data are simulated**: there is no link to any real system. The point of the project is how the job is monitored.
 
-## Comment ça marche
+![Dashboard during normal operation](docs/dashboard-ok.png)
 
-![Architecture de nightshift](docs/architecture.png)
+## How it works
 
-1. Le **job de facturation** simule un run (nombre de clients, factures, rejets, durée), puis dépose ses chiffres au **Pushgateway**. En démonstration, la « nuit » dure une minute.
-2. **Prometheus** relève le Pushgateway toutes les 15 secondes, garde l'historique et évalue la règle d'alerte.
-3. **Grafana** affiche le tableau de bord « Facturation de nuit » à partir de Prometheus.
-4. **Ansible** démarre toute la pile et vérifie que chaque service répond.
+![nightshift architecture](docs/architecture.png)
 
-### Les métriques envoyées par le job
+1. The **billing job** simulates a run (customers, invoices, rejects, duration), then pushes its numbers to the **Pushgateway**. In the demo, a "night" lasts one minute.
+2. **Prometheus** scrapes the Pushgateway every 15 seconds, keeps the history and evaluates the alert rule.
+3. **Grafana** shows the "Nightly billing" dashboard, built on Prometheus.
+4. **Ansible** starts the whole stack and checks that every service responds.
 
-| Métrique | Sens |
+### Metrics sent by the job
+
+| Metric | Meaning |
 |---|---|
-| `billing_last_run_invoices` | factures produites au dernier run réussi |
-| `billing_last_run_errors` | clients rejetés au dernier run réussi |
-| `billing_last_run_duration_seconds` | durée du dernier run réussi |
-| `billing_last_success_timestamp_seconds` | heure du dernier run réussi |
-| `billing_last_failure_timestamp_seconds` | heure du dernier run échoué |
+| `billing_last_run_invoices` | invoices produced by the last successful run |
+| `billing_last_run_errors` | customers rejected in the last successful run |
+| `billing_last_run_duration_seconds` | duration of the last successful run |
+| `billing_last_success_timestamp_seconds` | time of the last successful run |
+| `billing_last_failure_timestamp_seconds` | time of the last failed run |
 
-### L'alerte
+### The alert
 
-`BillingRunStale` se déclenche quand le dernier run réussi date de **plus de 3 minutes**, et que la situation dure **depuis au moins 1 minute** :
+`BillingRunStale` fires when the last successful run is **more than 3 minutes** old, and that has been true **for at least 1 minute**:
 
 ```yaml
 expr: time() - billing_last_success_timestamp_seconds > 180
 for: 1m
 ```
 
-Elle couvre les deux pannes possibles : le job est **arrêté**, ou il **tourne mais échoue**. Testée dans les deux cas, elle passe en FIRING environ 4 minutes après le dernier run réussi (3 minutes de seuil + 1 minute de confirmation).
+It covers both possible failures: the job is **stopped**, or it **runs but fails**. Tested in both cases, it goes to FIRING about 4 minutes after the last successful run (3 minutes of threshold + 1 minute of confirmation).
 
-![Tableau de bord pendant une panne](docs/dashboard-firing.png)
+![Dashboard during an outage](docs/dashboard-firing.png)
 
-![L'alerte déclenchée dans Prometheus](docs/alert-firing.png)
+![The alert firing in Prometheus](docs/alert-firing.png)
 
-![La même alerte vue dans Grafana](docs/grafana-alert-firing.png)
+![The same alert in Grafana](docs/grafana-alert-firing.png)
 
-## Lancer le projet
+## Running the project
 
-Prérequis : Docker Engine avec le plugin Docker Compose v2. Pour Ansible : Python 3.13 ou plus récent.
+Requirements: Docker Engine with the Docker Compose v2 plugin. For Ansible: Python 3.13 or newer.
 
-**Avec Docker Compose :**
+**With Docker Compose:**
 
 ```bash
 git clone https://github.com/aziz-hizem/nightshift.git
@@ -56,7 +58,7 @@ cd nightshift
 docker compose up -d
 ```
 
-**Avec Ansible** (démarre la pile puis attend que Prometheus, le Pushgateway et Grafana répondent) :
+**With Ansible** (starts the stack, then waits until Prometheus, the Pushgateway and Grafana respond):
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -65,63 +67,63 @@ ansible-galaxy collection install -r ansible/requirements.yml
 ansible-playbook ansible/deploy.yml
 ```
 
-Relancer le playbook sur une pile déjà en ordre ne change rien (`changed=0`). Si un conteneur a été arrêté ou supprimé, il est remis en place.
+Running the playbook again on a stack that is already in order changes nothing (`changed=0`). If a container was stopped or removed, it is put back.
 
-**Accès** (uniquement depuis la machine elle-même) :
+**Access** (only from the machine itself):
 
-| Service | Adresse |
+| Service | Address |
 |---|---|
-| Grafana | http://localhost:3000 (`admin` / `admin` à la première connexion, puis changement imposé) |
-| Prometheus, page des alertes | http://localhost:9090/alerts |
+| Grafana | http://localhost:3000 (`admin` / `admin` on first login, then a forced password change) |
+| Prometheus, alerts page | http://localhost:9090/alerts |
 | Pushgateway | http://localhost:9091 |
 
-**Provoquer une panne pour voir l'alerte :**
+**Cause an outage to see the alert:**
 
 ```bash
-docker compose stop billing-job      # panne 1 : le job est arrêté
-docker compose start billing-job     # retour à la normale
+docker compose stop billing-job      # outage 1: the job is stopped
+docker compose start billing-job     # back to normal
 ```
 
-Pour la panne 2 (le job tourne mais chaque run échoue), passer `FAILURE_RATE: "1"` dans `compose.yaml`, lancer `docker compose up -d`, puis remettre `"0"`.
+For outage 2 (the job runs but every run fails), set `FAILURE_RATE: "1"` in `compose.yaml`, run `docker compose up -d`, then set it back to `"0"`.
 
-## Organisation du dépôt
+## Repository layout
 
 ```
 nightshift/
-├── compose.yaml                     # les 4 services
-├── batch/                           # le job de facturation simulé (Python) et son Dockerfile
+├── compose.yaml                     # the 4 services
+├── batch/                           # the simulated billing job (Python) and its Dockerfile
 ├── prometheus/
-│   ├── prometheus.yml               # quoi relever, toutes les combien
-│   └── rules/billing.yml            # la règle d'alerte
+│   ├── prometheus.yml               # what to scrape, and how often
+│   └── rules/billing.yml            # the alert rule
 ├── grafana/
-│   ├── provisioning/                # source de données et chargement des tableaux de bord
+│   ├── provisioning/                # data source and dashboard loading
 │   └── dashboards/nightly-billing.json
-├── ansible/                         # inventaire, collection requise, playbook
+├── ansible/                         # inventory, required collection, playbook
 ├── ansible.cfg
-└── requirements-dev.txt             # outils de développement (ansible-core, ruff)
+└── requirements-dev.txt             # development tools (ansible-core, ruff)
 ```
 
-## Pourquoi ces choix
+## Why these choices
 
-- **Le job pousse ses chiffres** : il s'arrête avant que Prometheus ne passe les relever.
-- **L'alerte regarde l'heure du dernier succès**, pas les chiffres : le Pushgateway garde la dernière valeur pour toujours, même si le job est mort.
-- **Un échec n'efface jamais le dernier succès** (`pushadd` au lieu de `push`).
-- **Tout est dans git** : Grafana, les règles et le déploiement se recréent à l'identique sur n'importe quelle machine.
+- **The job pushes its numbers**: it stops before Prometheus would come to scrape it.
+- **The alert looks at the time of the last success**, not at the numbers: the Pushgateway keeps the last value forever, even if the job is dead.
+- **A failure never erases the last success** (`pushadd` instead of `push`).
+- **Everything is in git**: Grafana, the rules and the deployment are recreated identically on any machine.
 
-## Ce que j'ai appris
+## What I learned
 
-- **Prometheus** : instrumenter un job Python, écrire des requêtes PromQL, créer et tester une règle d'alerte (`promtool`).
-- **Grafana** : construire un tableau de bord, puis le livrer comme code avec sa source de données.
-- **Ansible** : écrire un inventaire et un playbook qui déploie et vérifie la pile, idempotent (`changed=0`).
-- **Docker Compose** : faire tourner 4 services ensemble (réseau, volumes, images construites).
-- **Déboguer** : lire les logs, et provoquer des pannes exprès pour vérifier que l'alerte les détecte.
+- **Prometheus**: instrument a Python job, write PromQL queries, create and test an alert rule (`promtool`).
+- **Grafana**: build a dashboard, then ship it as code with its data source.
+- **Ansible**: write an inventory and a playbook that deploys and checks the stack, idempotent (`changed=0`).
+- **Docker Compose**: run 4 services together (network, volumes, built images).
+- **Debugging**: read the logs, and cause outages on purpose to check that the alert catches them.
 
-## Prochaines étapes
+## Next steps
 
-- Envoyer les alertes par e-mail ou Telegram (Alertmanager).
-- Alerter aussi sur un taux de rejets trop élevé.
-- Tester les règles d'alerte dans une CI GitHub Actions.
-- Déployer avec Ansible sur une vraie machine distante.
+- Send the alerts by email or Telegram (Alertmanager).
+- Also alert on a rejection rate that is too high.
+- Test the alert rules in a GitHub Actions CI.
+- Deploy with Ansible to a real remote machine.
 
 ## Technologies
 

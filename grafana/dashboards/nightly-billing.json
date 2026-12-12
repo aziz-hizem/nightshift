@@ -15,7 +15,7 @@
       }
     ]
   },
-  "description": "Surveillance d'un traitement de facturation de nuit simulé (Prometheus, Pushgateway, Grafana)",
+  "description": "Monitoring of a simulated nightly billing job (Prometheus, Pushgateway, Grafana)",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,
@@ -85,7 +85,7 @@
           "refId": "A"
         }
       ],
-      "title": "Temps depuis le dernier run réussi",
+      "title": "Time since last successful run",
       "type": "stat"
     },
     {
@@ -132,7 +132,7 @@
               "mode": "off"
             }
           },
-          "displayName": "factures",
+          "displayName": "invoices",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -177,12 +177,12 @@
           },
           "editorMode": "code",
           "expr": "billing_last_run_invoices",
-          "legendFormat": "factures",
+          "legendFormat": "invoices",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Factures par run",
+      "title": "Invoices per run",
       "type": "timeseries"
     },
     {
@@ -229,7 +229,7 @@
               "mode": "off"
             }
           },
-          "displayName": "erreurs",
+          "displayName": "errors",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -274,12 +274,12 @@
           },
           "editorMode": "code",
           "expr": "billing_last_run_errors",
-          "legendFormat": "erreurs",
+          "legendFormat": "errors",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Erreurs par run",
+      "title": "Errors per run",
       "type": "timeseries"
     },
     {
@@ -326,7 +326,7 @@
               "mode": "off"
             }
           },
-          "displayName": "durée",
+          "displayName": "duration",
           "thresholds": {
             "mode": "absolute",
             "steps": [
@@ -372,12 +372,12 @@
           },
           "editorMode": "code",
           "expr": "billing_last_run_duration_seconds",
-          "legendFormat": "durée",
+          "legendFormat": "duration",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Durée du run",
+      "title": "Run duration",
       "type": "timeseries"
     }
   ],
@@ -403,7 +403,7 @@
     ]
   },
   "timezone": "browser",
-  "title": "Facturation de nuit",
+  "title": "Nightly billing",
   "version": 15,
   "uid": "adk6nqq",
   "id": null
